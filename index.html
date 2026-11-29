@@ -321,13 +321,17 @@ footer p{font-size:13px;opacity:.8}
   .sl-prev{left:-7px}.sl-next{right:-7px}
 
   /* sổ lưu bút & hộp mừng cưới cạnh nhau */
-  .duo{display:grid;grid-template-columns:1.3fr 1fr}
-  .duo section{padding:110px 56px}
-  .duo #rsvp{padding-left:max(48px,calc(50vw - 580px))}
-  .duo #gift{padding-right:max(48px,calc(50vw - 580px))}
+  /* sổ lưu bút & hộp mừng: 2 khung bằng nhau, nằm gọn trong 1100px ở giữa, không bị kéo giãn trên màn hình rộng */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:stretch;background:var(--cream);
+    padding:100px max(48px,calc(50vw - 550px))}
+  .duo section{padding:44px 40px 40px;border-radius:24px;border:1px solid #f0dede;box-shadow:0 12px 34px rgba(93,4,30,.07)}
+  .duo #rsvp{background:#fff}
+  .duo #gift{background:var(--blush)}
+  .duo .title{font-size:46px}
+  .duo .sub{margin-bottom:30px}
   form,.wishes{max-width:none}
-  .wishes{max-height:420px}
-  .banks{max-width:none}
+  .wishes{max-height:340px}
+  .banks{max-width:none;gap:16px}
 
   .fab{right:28px;bottom:28px}
   footer{padding:90px 24px}
