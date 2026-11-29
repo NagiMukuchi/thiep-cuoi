@@ -35,12 +35,12 @@ section{padding:64px 24px;text-align:center;position:relative}
 .reveal.show{opacity:1;transform:none}
 
 /* ---------- envelope cover ---------- */
-#cover{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px 16px;
-  --envw:min(84vw,340px);
+#cover{position:fixed;inset:0;z-index:100;display:flex;overflow-y:auto;padding:24px 16px;
+  --envw:min(80vw,330px);
   background:radial-gradient(circle at 50% 35%,#fffafa,#fae6ea 55%,#f1cdd6);transition:opacity .8s ease 1.9s,visibility 0s 2.7s}
 #cover.open{opacity:0;visibility:hidden}
 .envelope{width:var(--envw);aspect-ratio:1.45;position:relative;cursor:pointer;perspective:1000px;flex:none;
-  margin-top:calc(var(--envw) / 1.45 * .58 - 20px)} /* chừa chỗ cho nắp khi lật lên, không che chữ phía trên */
+  margin-top:calc(var(--envw) / 1.45 * .3)} /* chừa chỗ cho nắp; chữ phía trên mờ đi ngay khi mở nên nắp không che chữ */
 .env-back{position:absolute;inset:0;background:#c99d8a;border-radius:8px;box-shadow:0 22px 45px rgba(93,4,30,.28)}
 .env-letter{position:absolute;left:7%;right:7%;top:6%;bottom:8%;z-index:1;background:var(--cream);border-radius:6px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:10px;
@@ -61,9 +61,27 @@ section{padding:64px 24px;text-align:center;position:relative}
 .open .seal{opacity:0;transform:translate(-50%,-50%) scale(.6)}
 .open .env-letter{transform:translateY(-58%)}
 .cover-hint{text-align:center;color:var(--wine-2);font-size:14px;letter-spacing:.15em;animation:pulse 1.8s infinite}
-.cover-guest{text-align:center;color:var(--wine)}
-.cover-guest small{display:block;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
-.cover-guest b{font-family:"Playfair Display",serif;font-size:24px;font-weight:500}
+/* nội dung bìa: margin:auto để luôn ở giữa, màn hình thấp thì cuộn được không bị cắt */
+.cover-inner{margin:auto;display:flex;flex-direction:column;align-items:center;gap:22px;width:100%;max-width:420px;position:relative}
+.cover-top{text-align:center;color:var(--gold);font-size:11px;letter-spacing:.35em;text-transform:uppercase}
+.cover-top .divider{margin:10px auto 0}
+.cover-guest{text-align:center;color:var(--wine);padding:0 8px}
+.cover-guest small{display:block;font-family:"Playfair Display",serif;font-style:italic;font-size:17px;color:var(--muted);letter-spacing:.02em}
+.cover-guest b{display:block;font-family:"Dancing Script",cursive;font-weight:700;font-size:44px;line-height:1.15;margin:2px 0 8px;word-break:break-word}
+.cover-msg{font-family:"Playfair Display",serif;font-style:italic;font-size:15px;line-height:1.55;color:var(--ink);max-width:320px;margin:0 auto}
+.cover-msg.personal::before,.cover-msg.personal::after{content:"“";color:var(--gold);font-size:22px;line-height:0;vertical-align:-6px;margin-right:2px}
+.cover-msg.personal::after{content:"”";margin:0 0 0 2px}
+.cover-couple{text-align:center;color:var(--gold);font-size:12px;letter-spacing:.25em;text-transform:uppercase}
+.cover-couple b{display:block;font-family:"Dancing Script",cursive;text-transform:none;letter-spacing:0;font-size:24px;color:var(--wine);font-weight:500;margin-bottom:2px}
+/* vài trái tim bay nhẹ quanh bìa */
+.cover-float{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.cover-float i{position:absolute;font-style:normal;color:#f0a7b9;opacity:.0;animation:floaty 7s ease-in-out infinite}
+.cover-float i:nth-child(1){left:4%;top:30%;font-size:14px;animation-delay:0s}
+.cover-float i:nth-child(2){right:6%;top:22%;font-size:18px;animation-delay:1.5s}
+.cover-float i:nth-child(3){left:10%;top:68%;font-size:12px;animation-delay:3s}
+.cover-float i:nth-child(4){right:9%;top:74%;font-size:15px;animation-delay:4.5s}
+@keyframes floaty{0%{opacity:0;transform:translateY(10px) scale(.8)}20%{opacity:.9}80%{opacity:.7}100%{opacity:0;transform:translateY(-40px) scale(1.1)}}
+#cover.open .cover-guest,#cover.open .cover-top,#cover.open .cover-couple,#cover.open .cover-float{transition:opacity .3s ease;opacity:0}
 @keyframes pulse{50%{opacity:.4}}
 #cover.open .cover-hint{animation:none;opacity:0;transition:opacity .3s}
 
@@ -88,6 +106,8 @@ section{padding:64px 24px;text-align:center;position:relative}
 .cal{display:inline-flex;align-items:center;gap:18px;margin-top:20px;font-family:"Playfair Display",serif;color:var(--wine)}
 .cal .d{font-size:56px;font-weight:700;line-height:1;padding:0 18px;border-left:1px solid var(--gold);border-right:1px solid var(--gold)}
 .cal small{font-size:13px;letter-spacing:.15em;text-transform:uppercase}
+.invite-guest{margin:26px auto 0;max-width:340px;font-family:"Playfair Display",serif;font-style:italic;color:var(--wine);font-size:15px;padding-top:18px;border-top:1px dashed #e2c6cc}
+.invite-guest b{font-family:"Dancing Script",cursive;font-style:normal;font-size:24px;font-weight:700}
 .lunar{font-size:13px;color:var(--muted);margin-top:10px;font-style:italic}
 
 /* ---------- couple ---------- */
@@ -220,7 +240,9 @@ footer p{font-size:13px;opacity:.8}
   .sub{font-size:14px;margin-bottom:44px}
 
   /* bìa phong bì to hơn */
-  #cover{--envw:440px}
+  #cover{--envw:400px}
+  .cover-guest b{font-size:56px}
+  .cover-msg{font-size:17px;max-width:380px}
   .env-letter .script{font-size:34px}
 
   /* ảnh bìa tràn màn hình, chữ ở giữa */
@@ -296,7 +318,14 @@ footer p{font-size:13px;opacity:.8}
 
 <!-- ========== ENVELOPE COVER ========== -->
 <div id="cover">
-  <div class="cover-guest"><small>Thân mời</small><b id="guestName">Quý khách</b></div>
+ <div class="cover-inner">
+  <div class="cover-float" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div>
+  <div class="cover-top">Thiệp mời cưới<div class="divider"></div></div>
+  <div class="cover-guest">
+    <small id="guestLabel">Thân mời</small>
+    <b id="guestName">Quý khách</b>
+    <p class="cover-msg" id="coverMsg"></p>
+  </div>
   <div class="envelope" id="envelope" role="button" aria-label="Mở thiệp">
     <div class="env-back"></div>
     <div class="env-letter"><span class="script" id="envNames"></span><small class="serif" id="envDate"></small></div>
@@ -305,6 +334,8 @@ footer p{font-size:13px;opacity:.8}
     <div class="seal" id="sealText"></div>
   </div>
   <div class="cover-hint">♥ Chạm để mở thiệp ♥</div>
+  <div class="cover-couple"><b id="coverCouple"></b><span id="coverDate"></span></div>
+ </div>
 </div>
 
 <canvas id="petals"></canvas>
@@ -333,6 +364,7 @@ footer p{font-size:13px;opacity:.8}
       <div class="big-names"><span id="inviteGroom"></span><i>&amp;</i><span id="inviteBride"></span></div>
       <div class="cal"><small id="calDow"></small><span class="d" id="calDay"></span><small id="calMY"></small></div>
       <div class="lunar" id="lunar"></div>
+      <p class="invite-guest" id="inviteGuest" hidden></p>
     </div>
   </section>
 
@@ -455,6 +487,8 @@ const CONFIG = {
   // Giờ chính của lễ cưới (dùng cho đếm ngược)
   date: "2026-12-27T11:00:00+07:00",
   lunar: "(Tức ngày ... tháng ... năm Bính Ngọ)",
+  // Lời nhắn trên bìa. {khach} sẽ được thay bằng tên khách trong link (?to=...)
+  coverMessage: "Rất mong {khach} đến chung vui cùng chúng mình trong ngày trọng đại!",
   quote: "“Hôn nhân không phải là tìm một người hoàn hảo, mà là học cách nhìn một người không hoàn hảo một cách hoàn hảo.”",
   hero: "https://picsum.photos/seed/hero-wed/900/1400",
   music: "music.mp3",            // bỏ file nhạc cùng thư mục, đặt tên music.mp3
@@ -505,8 +539,28 @@ const pad = n => String(n).padStart(2, "0");
 const dStr = `${pad(D.getDate())} . ${pad(D.getMonth() + 1)} . ${D.getFullYear()}`;
 const DOW = ["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
 
-const guest = new URLSearchParams(location.search).get("to");   // ?to=Anh%20Tuấn
-if (guest) $("#guestName").textContent = guest;
+/* ---------- lời mời đích danh ----------
+   ?to=Anh Tuấn          → "Thân gửi / Anh Tuấn"
+   &msg=Nhớ đến sớm nha! → lời nhắn riêng thay cho lời nhắn chung
+   Tạo link nhanh ở trang tao-link.html */
+const qs = new URLSearchParams(location.search);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const guest = cap((qs.get("to") || "").replace(/\s+/g, " ").trim().slice(0, 60));
+const personalMsg = (qs.get("msg") || "").trim().slice(0, 200);
+const khach = guest || "Quý khách";
+$("#guestLabel").textContent = guest ? "Thân gửi" : "Trân trọng kính mời";
+$("#guestName").textContent = khach;
+$("#coverMsg").textContent = personalMsg || C.coverMessage.replace("{khach}", khach);
+$("#coverMsg").classList.toggle("personal", !!personalMsg);
+$("#coverCouple").textContent = `${C.groom.short} & ${C.bride.short}`;
+$("#coverDate").textContent = dStr;
+if (guest) {
+  const ig = $("#inviteGuest");
+  ig.innerHTML = `Sự hiện diện của <b></b> là niềm vinh hạnh của gia đình chúng tôi`;
+  ig.querySelector("b").textContent = guest;
+  ig.hidden = false;
+  document.title = `Thân gửi ${guest} – Thiệp cưới ${C.groom.short} & ${C.bride.short}`;
+}
 $("#envNames").textContent = `${C.groom.short} & ${C.bride.short}`;
 $("#envDate").textContent = dStr;
 $("#sealText").textContent = C.groom.short[0] + C.bride.short[0];

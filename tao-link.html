@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tạo link mời khách</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Be+Vietnam+Pro:wght@400;600&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+:root{--wine:#5d041e;--wine-2:#8a1538;--rose:#e9a9b8;--blush:#fbeff1;--cream:#fffaf5;--gold:#b8935a;--ink:#3a2a2e;--muted:#7a6a6e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);background:var(--blush);line-height:1.6;padding:32px 16px 80px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-family:"Dancing Script",cursive;color:var(--wine);font-size:44px;text-align:center;line-height:1.2}
+.lead{text-align:center;color:var(--muted);font-size:14px;margin:6px 0 28px}
+.card{background:#fff;border:1px solid #f0dede;border-radius:18px;padding:22px;margin-bottom:22px;box-shadow:0 8px 24px rgba(93,4,30,.06)}
+h2{font-size:16px;color:var(--wine);margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid #ead6d9;border-radius:12px;font:14px "Be Vietnam Pro",sans-serif;color:var(--ink);background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--rose);border-color:transparent}
+textarea{min-height:150px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.row{display:grid;grid-template-columns:140px 1fr;gap:10px}
+@media (max-width:480px){.row{grid-template-columns:1fr}}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.out{margin-top:16px;padding:12px 14px;background:var(--cream);border:1px dashed var(--rose);border-radius:12px;word-break:break-all;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--wine);color:#fff;font:600 13px "Be Vietnam Pro",sans-serif;text-decoration:none}
+button.ghost,.btn.ghost{background:transparent;color:var(--wine);border:1px solid var(--wine)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+td{padding:8px 6px;border-top:1px solid #f3e3e5;vertical-align:top}
+td:first-child{font-weight:600;color:var(--wine);white-space:nowrap}
+td.link{word-break:break-all;color:var(--muted)}
+td:last-child{white-space:nowrap;text-align:right}
+td button{padding:5px 12px;font-size:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(30,6,12,.92);color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tạo link mời khách</h1>
+  <p class="lead">Mỗi khách một link riêng — bìa thiệp sẽ hiện “Thân gửi + tên khách”.</p>
+
+  <div class="card">
+    <h2>Một khách</h2>
+    <div class="row">
+      <div>
+        <label for="xh">Xưng hô</label>
+        <select id="xh">
+          <option>Bạn</option><option>Anh</option><option>Chị</option><option>Em</option>
+          <option>Cô</option><option>Chú</option><option>Bác</option><option>Dì</option><option>Cậu</option>
+          <option>Ông bà</option><option>Anh chị</option><option>Cô chú</option><option>Gia đình</option>
+          <option value="">(không)</option>
+        </select>
+      </div>
+      <div>
+        <label for="name">Tên khách</label>
+        <input id="name" placeholder="VD: Tuấn" maxlength="50">
+      </div>
+    </div>
+    <label for="msg">Lời nhắn riêng (không bắt buộc)</label>
+    <input id="msg" placeholder="VD: Nhớ dẫn cả bé Na đến nhé!" maxlength="200">
+    <p class="hint">Để trống thì bìa dùng lời nhắn chung: “Rất mong … đến chung vui cùng chúng mình trong ngày trọng đại!”</p>
+    <div class="out" id="out">—</div>
+    <div class="btns">
+      <button id="copy">📋 Sao chép link</button>
+      <a class="btn ghost" id="open" href="#" target="_blank" rel="noopener">👀 Mở thử</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Nhiều khách một lúc</h2>
+    <label for="list">Mỗi dòng một khách. Muốn thêm lời nhắn riêng thì ngăn bằng dấu <b>|</b></label>
+    <textarea id="list" placeholder="Anh Tuấn
+Chị Mai | Nhớ đến sớm phụ em nha!
+Cô chú Hùng
+Gia đình bác Ba"></textarea>
+    <div class="btns">
+      <button id="make">✨ Tạo link</button>
+      <button class="ghost" id="copyAll">📋 Sao chép tất cả</button>
+    </div>
+    <table id="tbl"></table>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const BASE = new URL("./", location.href).href;          // link tới thiệp (cùng thư mục)
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+function makeLink(to, msg) {
+  const p = new URLSearchParams();
+  if (to) p.set("to", to);
+  if (msg) p.set("msg", msg);
+  const q = p.toString();
+  return BASE + (q ? "?" + q : "");
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast("Đã sao chép ✓"); }
+  catch { prompt("Sao chép link này:", text); }
+}
+
+// một khách
+function single() {
+  const name = $("#name").value.trim(), xh = $("#xh").value;
+  const to = [xh, name].filter(Boolean).join(" ").trim();
+  const link = makeLink(to, $("#msg").value.trim());
+  $("#out").textContent = link;
+  $("#open").href = link;
+  return link;
+}
+["#xh", "#name", "#msg"].forEach(s => $(s).addEventListener("input", single));
+$("#copy").onclick = () => copy(single());
+single();
+
+// nhiều khách
+let rows = [];
+function makeMany() {
+  rows = $("#list").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+    const [to, ...rest] = l.split("|");
+    return { to: to.trim(), link: makeLink(to.trim(), rest.join("|").trim()) };
+  });
+  $("#tbl").innerHTML = rows.map((r, i) => `<tr><td>${esc(r.to)}</td><td class="link">${esc(r.link)}</td><td><button data-i="${i}">Sao chép</button></td></tr>`).join("");
+  if (!rows.length) toast("Bạn nhập danh sách khách trước nhé");
+}
+$("#make").onclick = makeMany;
+$("#tbl").addEventListener("click", e => { const i = e.target.dataset.i; if (i != null) copy(rows[i].link); });
+$("#copyAll").onclick = () => { if (!rows.length) makeMany(); if (rows.length) copy(rows.map(r => `${r.to}: ${r.link}`).join("\n")); };
+</script>
+</body>
+</html>
