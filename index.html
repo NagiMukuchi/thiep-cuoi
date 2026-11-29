@@ -203,6 +203,27 @@ form .btn:disabled{opacity:.6;cursor:wait;transform:none}
 .bank h4{color:var(--wine);margin-top:8px;font-size:14px}
 .bank p{font-size:12px;color:var(--muted);word-break:break-all}
 .bank button{margin-top:8px;font-size:12px;padding:6px 12px}
+.bank .qr-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;position:relative}
+.bank .qr-open::after{content:"⤢ Phóng to";position:absolute;right:6px;bottom:6px;font:600 10px "Be Vietnam Pro",sans-serif;
+  color:#fff;background:rgba(93,4,30,.78);padding:3px 7px;border-radius:999px}
+.qr-tip{font-size:12px;color:var(--muted);margin-top:14px}
+/* popup mã QR */
+#qrModal{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:20px 16px;
+  background:rgba(25,4,10,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#qrModal.on{display:flex;animation:qrIn .25s ease}
+@keyframes qrIn{from{opacity:0}}
+.qr-box{position:relative;width:min(100%,420px);max-height:100%;overflow-y:auto;background:#fff;border-radius:22px;padding:22px 20px 20px;
+  text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:qrPop .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes qrPop{from{transform:scale(.9);opacity:0}}
+.qr-box h3{font-family:"Dancing Script",cursive;color:var(--wine);font-size:34px;line-height:1.1}
+.qr-box .qr-img{display:block;width:100%;max-width:340px;aspect-ratio:1;object-fit:contain;margin:12px auto 10px;background:#fff}
+.qr-box .qr-info{font-size:14px;color:var(--ink);line-height:1.5}
+.qr-box .qr-info b{font-size:18px;letter-spacing:.04em;color:var(--wine)}
+.qr-box .qr-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.qr-box .qr-actions .btn{margin-top:0}
+.qr-box .qr-help{font-size:12px;color:var(--muted);margin-top:12px}
+.qr-close{position:absolute;top:8px;right:10px;width:38px;height:38px;border:0;border-radius:50%;background:#f6e9ec;color:var(--wine);
+  font-size:24px;line-height:1;cursor:pointer}
 
 footer{padding:60px 24px 110px;text-align:center;background:var(--wine);color:#ffe4ea}
 footer .script{font-size:40px}
@@ -462,6 +483,19 @@ footer p{font-size:13px;opacity:.8}
 </div>
 
 <div id="lightbox"><button id="lb-close" aria-label="Đóng">×</button><button id="lb-prev" aria-label="Trước">‹</button><img alt=""><button id="lb-next" aria-label="Sau">›</button></div>
+<div id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="qr-box">
+    <button class="qr-close" id="qrClose" aria-label="Đóng">×</button>
+    <h3 id="qrTitle"></h3>
+    <img class="qr-img" id="qrImg" alt="">
+    <div class="qr-info" id="qrInfo"></div>
+    <div class="qr-actions">
+      <button class="btn" id="qrCopy">Sao chép STK</button>
+      <a class="btn ghost" id="qrSave" target="_blank" rel="noopener">Mở ảnh để lưu</a>
+    </div>
+    <p class="qr-help">Dùng điện thoại khác để quét, hoặc lưu ảnh rồi chọn “Quét ảnh từ thư viện” trong app ngân hàng.</p>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <audio id="bgm" loop preload="none"></audio>
 
@@ -559,6 +593,10 @@ if (guest) {
   ig.innerHTML = `Sự hiện diện của <b></b> là niềm vinh hạnh của gia đình chúng tôi`;
   ig.querySelector("b").textContent = guest;
   ig.hidden = false;
+  // sổ lưu bút: điền sẵn tên khách (vẫn sửa được); dùng defaultValue để gửi xong form.reset() vẫn giữ tên
+  const wishName = document.querySelector('#wishForm [name="name"]');
+  wishName.defaultValue = guest;
+  wishName.value = guest;
   document.title = `Thân gửi ${guest} – Thiệp cưới ${C.groom.short} & ${C.bride.short}`;
 }
 $("#envNames").textContent = `${C.groom.short} & ${C.bride.short}`;
@@ -602,14 +640,44 @@ $("#grid").innerHTML = [0, 1, 2].map(copy => C.album.map((src, i) =>
 
 $("#banks").innerHTML = C.banks.map(b => {
   const qr = `https://img.vietqr.io/image/${encodeURIComponent(b.bank)}-${encodeURIComponent(b.account)}-compact2.png?accountName=${encodeURIComponent(b.holder)}&addInfo=${encodeURIComponent("Mung cuoi " + C.groom.short + " " + C.bride.short)}`;
-  return `<div class="bank"><img src="${qr}" alt="QR ${esc(b.label)}" loading="lazy">
+  b.qr = qr;
+  return `<div class="bank"><button class="qr-open" data-qr="${C.banks.indexOf(b)}" aria-label="Phóng to mã QR ${esc(b.label)}"><img src="${qr}" alt="QR ${esc(b.label)}" loading="lazy"></button>
     <h4>${esc(b.label)}</h4><p>${esc(b.bank)} · ${esc(b.account)}<br>${esc(b.holder)}</p>
     <button class="btn ghost" data-copy="${esc(b.account)}">Sao chép STK</button></div>`;
 }).join("");
+const copyAcc = v => navigator.clipboard?.writeText(v).then(() => toast("Đã sao chép số tài khoản"), () => toast(v)) ?? toast(v);
 $("#banks").addEventListener("click", e => {
-  const v = e.target.dataset.copy; if (!v) return;
-  navigator.clipboard?.writeText(v).then(() => toast("Đã sao chép số tài khoản"), () => toast(v));
+  const opener = e.target.closest(".qr-open");
+  if (opener) return openQr(+opener.dataset.qr);
+  const v = e.target.dataset.copy; if (v) copyAcc(v);
 });
+$("#banks").insertAdjacentHTML("afterend", `<p class="qr-tip">Chạm vào mã QR để phóng to</p>`);
+
+/* ---------- popup mã QR ---------- */
+const qrModal = $("#qrModal");
+let qrBank = null, qrLastFocus = null;
+function openQr(i) {
+  qrBank = C.banks[i]; if (!qrBank) return;
+  stopAutoScroll();
+  qrLastFocus = document.activeElement;
+  $("#qrTitle").textContent = qrBank.label;
+  $("#qrImg").src = qrBank.qr; $("#qrImg").alt = "Mã QR " + qrBank.label;
+  $("#qrInfo").innerHTML = `${esc(qrBank.bank)}<br><b>${esc(qrBank.account)}</b><br>${esc(qrBank.holder)}`;
+  $("#qrSave").href = qrBank.qr;
+  qrModal.classList.add("on");
+  document.body.classList.add("locked");
+  $("#qrClose").focus();
+}
+function closeQr() {
+  if (!qrModal.classList.contains("on")) return;
+  qrModal.classList.remove("on");
+  document.body.classList.remove("locked");
+  qrLastFocus?.focus?.();
+}
+$("#qrClose").onclick = closeQr;
+$("#qrCopy").onclick = () => qrBank && copyAcc(qrBank.account);
+qrModal.addEventListener("click", e => { if (e.target === qrModal) closeQr(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeQr(); });
 
 /* ---------- envelope open + music ---------- */
 const bgm = $("#bgm"), musicBtn = $("#musicBtn");
